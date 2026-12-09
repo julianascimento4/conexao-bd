@@ -12,10 +12,13 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # Executado apenas na primeira criação do volume. O init.sql inclui os
+      # scripts da pasta scripts/ (montada ao lado dele) com o comando \ir.
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./scripts:/docker-entrypoint-initdb.d/scripts
 
 volumes:
   postgres_data:
