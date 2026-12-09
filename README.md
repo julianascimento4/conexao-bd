@@ -30,13 +30,13 @@ doacoes/
 ├── requirements.txt          # dependências Python
 ├── CRUD_doador.ipynb         # CRUD da tabela doador
 ├── CRUD_doador_app.ipynb     # CRUD da tabela doacao (verifica a RN5)
-├── CRUD_doador_app.py        # mesma aplicação do CRUD_doador_app.ipynb, em script Python
-└── docs/
-    ├── Modelo_ER.png
-    └── Modelo_Relacional.png
+└── CRUD_doador_app.py        # mesma aplicação do CRUD_doador_app.ipynb, em script Python
 instituicao/                  # mesma organização: init.sql, scripts/, docker-compose.yml, CRUD_instituicao*
 campanhas/                    # mesma organização: init.sql, scripts/, docker-compose.yml, CRUD_campanha*
 geral/                        # CRUD_geral_app (.ipynb e .py): carrega as interfaces dos três projetos
+docs/                         # diagramas do banco, comuns a todos os projetos
+├── Modelo_ER.png
+└── Modelo_Relacional.png
 jdbc-dao/                     # exemplo em Java (JDBC + DAO) do repositório base, não usado neste projeto
 ```
 
@@ -163,7 +163,7 @@ Para usar os três projetos em uma única tela, use a aplicação **geral**: cad
 
 O atributo derivado **valor arrecadado** de cada campanha não é armazenado: ele é calculado pela visão `vw_campanha_arrecadacao`.
 
-Os diagramas estão em [docs/Modelo_ER.png](doacoes/docs/Modelo_ER.png) e [docs/Modelo_Relacional.png](doacoes/docs/Modelo_Relacional.png).
+Os diagramas estão em [docs/Modelo_ER.png](docs/Modelo_ER.png) e [docs/Modelo_Relacional.png](docs/Modelo_Relacional.png).
 
 # Regras de negócio
 
