@@ -8,6 +8,17 @@ Repositório base da disciplina: https://github.com/liviaalmada/conexao-bd
 
 # Estrutura do repositório
 
+O projeto é dividido em módulos, um por pasta. Todos usam o **mesmo banco** (`doacoes`, PostgreSQL na porta 5433), o mesmo layout de tela (tela inicial, CRUD com controles à esquerda e tabela à direita, gráficos) e o mesmo padrão de código.
+
+| Pasta | Tabelas | Interfaces |
+| --- | --- | --- |
+| [`doacoes/`](doacoes) | `doador` e `doacao` | `CRUD_doador.ipynb` (doadores) e `CRUD_doador_app` (doações, com a RN5) |
+| [`instituicao/`](instituicao) | `instituicao` | `CRUD_instituicao.ipynb` e `CRUD_instituicao_app` |
+| [`campanhas/`](campanhas) | `campanha` | `CRUD_campanha.ipynb` e `CRUD_campanha_app` |
+| [`geral/`](geral) | as quatro | `CRUD_geral_app`: CRUD de todas as tabelas em telas iguais, testes automáticos (CRUD e RN1 a RN8) e visão geral |
+
+Em cada módulo, o notebook `CRUD_<tabela>.ipynb` é a versão simples (formulário único) e o `CRUD_<tabela>_app` é a versão com abas (Consultar, Cadastrar, Atualizar / Excluir), em notebook (`.ipynb`) e em script (`.py`) com o mesmo código. Cada pasta tem um README com os detalhes do módulo.
+
 ```
 doacoes/
 ├── init.sql                  # inicializa o banco: executa os dois scripts abaixo
@@ -23,8 +34,13 @@ doacoes/
 └── docs/
     ├── Modelo_ER.png
     └── Modelo_Relacional.png
+instituicao/                  # mesma organização: init.sql, scripts/, docker-compose.yml, CRUD_instituicao*
+campanhas/                    # mesma organização: init.sql, scripts/, docker-compose.yml, CRUD_campanha*
+geral/                        # CRUD_geral_app (.ipynb e .py); usa o banco criado por doacoes/
 jdbc-dao/                     # exemplo em Java (JDBC + DAO) do repositório base, não usado neste projeto
 ```
+
+Os scripts `init.sql`, `01_criacao.sql` e `02_povoamento.sql` são iguais em `doacoes/`, `instituicao/` e `campanhas/`, para que cada módulo possa criar o banco sozinho. Uma alteração no esquema deve ser repetida nas três pastas.
 
 # Pré-requisitos
 
@@ -34,7 +50,7 @@ jdbc-dao/                     # exemplo em Java (JDBC + DAO) do repositório bas
 
 # Passo a passo
 
-1. Clone o repositório e acesse a pasta `doacoes`:
+1. Clone o repositório e acesse a pasta do módulo desejado (os passos são os mesmos em `doacoes`, `instituicao`, `campanhas` e `geral`; o exemplo usa `doacoes`):
 
     ```bash
     git clone https://github.com/julianascimento4/conexao-bd.git
@@ -83,6 +99,8 @@ jdbc-dao/                     # exemplo em Java (JDBC + DAO) do repositório bas
 docker compose up -d
 ```
 
+Os `docker-compose.yml` de `doacoes/`, `instituicao/` e `campanhas/` têm o mesmo nome de projeto (`name: sistema_doacoes`). Por isso, o comando pode ser executado em qualquer uma dessas pastas: todas usam o mesmo container (`postgres_fbd`) e o mesmo volume (`sistema_doacoes_postgres_data`), ou seja, o mesmo banco. A pasta `geral/` não tem `docker-compose.yml` e usa esse mesmo banco.
+
 Na primeira criação do volume, o PostgreSQL executa o `init.sql` automaticamente, criando e povoando o banco. Para recriar o banco do zero:
 
 ```bash
@@ -100,6 +118,8 @@ psql -h localhost -p 5433 -U postgres -d doacoes -f init.sql
 O `init.sql` inclui os dois scripts da pasta `scripts/` com o comando `\ir` do psql. Eles também podem ser executados separadamente, nesta ordem: `01_criacao.sql` e depois `02_povoamento.sql`. O script de criação apaga e recria as tabelas, então pode ser executado mais de uma vez.
 
 ## Executando as interfaces
+
+Dentro da pasta de cada módulo, com o ambiente virtual ativado e o `.env` configurado. No módulo `doacoes/`:
 
 ```bash
 panel serve CRUD_doador.ipynb --autoreload --show
@@ -122,6 +142,16 @@ Na interface de doações, as operações ficam em abas separadas:
 
 Valor, Status e Mensagem também podem ser editados direto na tabela: clique na célula, altere e tecle Enter. A alteração é gravada no banco na hora; se for inválida (por exemplo, valor zero), a célula volta ao valor anterior e um aviso é exibido.
 
+Nos demais módulos, troque o nome do arquivo:
+
+```bash
+cd ../instituicao && panel serve CRUD_instituicao_app.py --autoreload --show
+cd ../campanhas   && panel serve CRUD_campanha_app.py --autoreload --show
+cd ../geral       && panel serve CRUD_geral_app.py --autoreload --show
+```
+
+Para testar todos os CRUDs de uma vez, use a aplicação **geral**: a tela 🧪 Testes executa o ciclo CRUD de cada tabela e as regras RN1 a RN8 em uma transação desfeita no final, sem alterar os dados.
+
 # Modelo de dados
 
 | Tabela | Chave primária | Chaves estrangeiras |
@@ -143,7 +173,7 @@ Os diagramas estão em [docs/Modelo_ER.png](doacoes/docs/Modelo_ER.png) e [docs/
 | RN2 | Meta da campanha maior que zero | Banco: `CHECK (meta_arrecadacao > 0)` |
 | RN3 | Data de fim não anterior à de início | Banco: `CHECK (data_fim >= data_inicio)` |
 | RN4 | CPF/CNPJ identificam doador e instituição; e-mail único | Banco: `PRIMARY KEY` e `UNIQUE` |
-| RN5 | Campanha só recebe doações se estiver ativa e dentro do período | Aplicação: `CRUD_doador_app.ipynb` / `CRUD_doador_app.py`, antes do INSERT e do UPDATE |
+| RN5 | Campanha só recebe doações se estiver ativa e dentro do período | Aplicação: `doacoes/CRUD_doador_app` e `geral/CRUD_geral_app`, antes do INSERT e do UPDATE |
 | RN6 | Campanhas e doações sempre ligadas a registros existentes | Banco: `FOREIGN KEY` + `NOT NULL` (`ON DELETE RESTRICT`) |
 | RN7 | Status só com valores válidos | Banco: `CHECK (status IN (...))` |
 | RN8 | Valor arrecadado considera apenas doações confirmadas | Banco: visão `vw_campanha_arrecadacao` |
@@ -192,20 +222,22 @@ pn.bind(table_creator, btn_query, btn_insert, btn_update, btn_delete, form_widge
 
 A ordem dos botões no `pn.bind` precisa ser a mesma dos parâmetros da função. Cada `on_*` devolve uma tabela (`pn.widgets.Tabulator`) com o resultado ou um alerta (`pn.pane.Alert`) com a mensagem de erro.
 
-# Criando o CRUD de outra tabela
+# Padrão dos módulos
 
 Padrão de código: identificadores (variáveis, funções, apelidos de SQL) em inglês; comentários e textos da interface em português. Os nomes de tabelas e colunas seguem o esquema do banco.
 
-Cada integrante faz a interface de uma tabela (`doador`, `instituicao`, `campanha` ou `doacao`), em um arquivo `CRUD_<tabela>.ipynb`. Partindo de um dos notebooks existentes:
+Os módulos `doacoes/`, `instituicao/` e `campanhas/` seguem a mesma estrutura de notebook; para criar o CRUD de uma nova tabela a partir de um deles:
 
 | O que mudar | Onde |
 | --- | --- |
-| Nome do arquivo | `CRUD_suatabela.ipynb` |
-| Widgets de entrada | `create_form_widgets()`: um widget para cada coluna da tabela |
+| Nome do arquivo | `CRUD_<tabela>.ipynb` e `CRUD_<tabela>_app` |
+| Widgets de entrada | `create_form_widgets()` (versão simples) ou `create_*_widgets()` (versão com abas): um widget por coluna |
 | Queries SQL | `query_all`, `on_query`, `on_insert`, `on_update`, `on_delete`: nomes da tabela e das colunas |
 | Regras da aplicação | Verificações que o banco não faz sozinho (como a RN5 em `doacao`) |
 | Botões | **Não precisa mudar** |
 | `table_creator` / `pn.bind` | **Não precisa mudar** |
+
+Na aplicação `geral/`, as telas e o SQL são gerados a partir da descrição de cada tabela no dicionário `MODULES`: incluir uma tabela nova exige apenas uma nova entrada nesse dicionário.
 
 # Dados fictícios
 

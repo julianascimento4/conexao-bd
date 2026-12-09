@@ -64,7 +64,7 @@ instituicao/
 
 ## Criando o banco de dados
 
-**Se o banco do projeto `doacoes/` já estiver rodando**, não é preciso fazer nada: este projeto usa o mesmo banco `doacoes`, na porta 5433. O `docker-compose.yml` usa o mesmo nome de container (`postgres_fbd`) e a mesma porta, então apenas um dos dois deve estar em execução.
+**Se o banco de outro módulo (`doacoes/` ou `campanhas/`) já estiver rodando**, não é preciso fazer nada: este projeto usa o mesmo banco `doacoes`, na porta 5433. Os `docker-compose.yml` dos módulos usam o mesmo nome de projeto (`sistema_doacoes`), então `docker compose up -d` em qualquer uma das pastas usa o mesmo container (`postgres_fbd`) e o mesmo volume de dados.
 
 **Com Docker (recomendado).** O container usa a porta **5433** da máquina, para não conflitar com um PostgreSQL local na porta padrão 5432:
 

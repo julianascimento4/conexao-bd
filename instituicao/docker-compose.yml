@@ -1,5 +1,10 @@
 version: "3.9"
 
+# Nome fixo do projeto Compose: doacoes/, instituicao/ e campanhas/ compartilham o mesmo
+# container e o mesmo volume (sistema_doacoes_postgres_data), ou seja, o mesmo banco.
+# Sem ele, o nome viria da pasta e cada uma criaria um banco separado.
+name: sistema_doacoes
+
 services:
   postgres:
     image: postgres:16
