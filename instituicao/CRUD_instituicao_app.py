@@ -595,8 +595,14 @@ btn_go_charts.on_click(lambda event: go_to_charts())
 go_to_home()
 
 
-# App principal: título + área dinâmica. .servable() é o objeto publicado pelo `panel serve`
-pn.Column(
+# App principal: título + área dinâmica.
+# .servable() publica o app quando este arquivo é executado diretamente: no `panel serve`
+# o módulo se chama 'bokeh_app_...' e no Jupyter, '__main__'. Quando a aplicação geral (geral/)
+# carrega este arquivo, o app não é publicado de novo: ela exibe apenas o main_area.
+app = pn.Column(
     pn.pane.Markdown("# 🐾 Sistema de Doações"),
     main_area
-).servable()
+)
+if __name__ == '__main__' or __name__.startswith('bokeh_app'):
+    app.servable()
+app   # no Jupyter, exibe o app como saída da célula

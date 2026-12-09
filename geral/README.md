@@ -1,6 +1,6 @@
 # Sistema de Doações: Aplicação Geral
 
-Aplicação que reúne o CRUD das quatro tabelas do banco `doacoes` (**doadores**, **instituições**, **campanhas** e **doações**) em telas iguais, com o mesmo layout dos módulos [`doacoes/`](../doacoes), [`instituicao/`](../instituicao) e [`campanhas/`](../campanhas). Serve para testar todos os CRUDs e as regras de negócio de forma uniforme e direta.
+Aplicação que **unifica os três projetos** do Sistema de Doações ([`doacoes/`](../doacoes), [`instituicao/`](../instituicao) e [`campanhas/`](../campanhas)) em uma única tela, sem duplicar o código deles. Cada projeto continua independente e pode ser executado sozinho; a aplicação geral apenas carrega as interfaces de cada um, testa o CRUD de todos de forma uniforme e mostra uma visão geral da arrecadação.
 
 # Estrutura
 
@@ -8,15 +8,26 @@ Aplicação que reúne o CRUD das quatro tabelas do banco `doacoes` (**doadores*
 geral/
 ├── .env-example          # modelo do arquivo .env
 ├── requirements.txt      # dependências Python
-├── CRUD_geral_app.ipynb  # aplicação geral (CRUD de todas as tabelas, testes e visão geral)
+├── CRUD_geral_app.ipynb  # aplicação geral (projetos, testes e visão geral)
 └── CRUD_geral_app.py     # mesma aplicação, em script Python
 ```
 
-Esta pasta não tem scripts SQL próprios: o banco é o mesmo dos módulos e é criado pelo `init.sql` do projeto `doacoes/`.
+Esta pasta não tem scripts SQL nem interfaces de CRUD próprias: o banco é o mesmo dos projetos, e as telas vêm das pastas deles. Por isso `doacoes/`, `instituicao/` e `campanhas/` devem estar ao lado de `geral/`, como no repositório.
+
+# Projetos unificados
+
+| Botão | Projeto | Interface carregada | Tabela |
+| --- | --- | --- | --- |
+| 🙋 Doadores | `doacoes/` | `CRUD_doador.ipynb` | `doador` |
+| 💰 Doações | `doacoes/` | `CRUD_doador_app.py` | `doacao` |
+| 🏛️ Instituições | `instituicao/` | `CRUD_instituicao_app.py` | `instituicao` |
+| 📣 Campanhas | `campanhas/` | `CRUD_campanha_app.py` | `campanha` |
+
+Para incluir outro projeto (ou trocar a interface usada), basta editar o dicionário `PROJECTS`.
 
 # Execução
 
-1. Banco de dados: se ele ainda não existir, crie-o a partir da pasta `doacoes/` (Docker ou `psql`), conforme o README principal:
+1. Banco de dados: se ele ainda não existir, crie-o a partir da pasta de qualquer projeto (Docker ou `psql`), conforme o README principal:
 
     ```bash
     cd conexao-bd/doacoes
@@ -45,36 +56,30 @@ Esta pasta não tem scripts SQL próprios: o banco é o mesmo dos módulos e é 
 
 # Telas
 
-**Tela inicial**: um botão por módulo (🙋 Doadores, 🏛️ Instituições, 📣 Campanhas, 💰 Doações), mais 🧪 Testes e 📊 Visão Geral.
+**Painel Geral**: um botão por projeto (🙋 Doadores, 💰 Doações, 🏛️ Instituições, 📣 Campanhas), mais 🧪 Testes e 📊 Visão Geral.
 
-**CRUD (igual nos quatro módulos)**: abas à esquerda e tabela à direita.
+**Projeto**: a área principal do próprio projeto, igual à que ele mostra quando executado sozinho (Home, CRUD e gráficos), com o botão **⬅ Voltar ao Painel Geral** acima. Alterações feitas no projeto aparecem aqui sem mudar a aplicação geral.
 
-- **Consultar**: um único campo de busca, procurado em várias colunas (por exemplo, nome, CPF, e-mail e cidade do doador). Vazio, lista todos os registros.
-- **Cadastrar**: uma entrada por coluna; campos obrigatórios marcados com `*`. Chaves estrangeiras são escolhidas em listas (doador, instituição, campanha).
-- **Atualizar / Excluir**: carrega o registro pela chave (CPF, CNPJ ou nº) ou com um clique na linha da tabela. A exclusão exige marcar a confirmação.
+**🧪 Testes**: com um clique, executa 23 casos usando as funções de cada projeto e mostra o esperado, o obtido e o resultado:
 
-**🧪 Testes**: com um clique, executa 19 casos e mostra o esperado, o obtido e o resultado de cada um:
-
-| Grupo | Casos |
+| Projeto | Casos |
 | --- | --- |
-| CRUD | Para cada módulo: inserir, consultar, atualizar, consultar, excluir e consultar um registro de teste |
-| RN1 a RN3 | Valor zero, meta zero e fim antes do início: bloqueados pelos `CHECK`s |
-| RN4 | CPF repetido, e-mail de doador repetido e e-mail de instituição repetido: bloqueados por `PRIMARY KEY` e `UNIQUE` |
-| RN5 | Doação aceita em campanha ativa e no período; bloqueada em campanha encerrada ou fora do período |
-| RN6 | Doação para doador inexistente e exclusão de instituição com campanhas ou de campanha com doações: bloqueadas pelas FKs |
-| RN7 | Status inválido de campanha e de doação: bloqueados pelos `CHECK`s |
-| RN8 | Valor arrecadado da visão igual à soma das doações confirmadas, em todas as campanhas |
+| `doacoes/` (doador) | Inserir, atualizar e excluir; CPF repetido (RN4); excluir doador com doações (RN6) |
+| `doacoes/` (doação) | Inserir em campanha ativa e no período, atualizar e excluir; campanha encerrada (RN5); valor zero (RN1) |
+| `instituicao/` | Inserir, atualizar e excluir; e-mail repetido (RN4); excluir instituição com campanhas (RN6) |
+| `campanhas/` | Inserir, atualizar e excluir; meta zero (RN2); fim antes do início (RN3); excluir campanha com doações (RN6) |
+| banco | Status de campanha inválido (RN7, `ck_campanha_status`); arrecadado da visão igual à soma das doações confirmadas (RN8) |
 
-Os testes usam uma conexão própria e uma única transação, desfeita no final (`ROLLBACK`): **nenhum dado é alterado**. Cada caso roda em um `SAVEPOINT`, para que um erro esperado não interrompa os demais.
+Os testes não alteram dados: tudo roda em uma única transação, desfeita no final (`ROLLBACK`).
 
 **📊 Visão Geral**: totais de doadores, instituições, campanhas ativas, doações e valor arrecadado, e o percentual da meta atingido por campanha.
 
 # Como funciona
 
-Cada tabela é descrita uma única vez no dicionário `MODULES`: colunas, tipos de entrada, campos obrigatórios, chave primária, `SELECT` exibido e colunas da busca. Widgets, telas e comandos SQL (`INSERT`, `UPDATE`, `DELETE`) são gerados a partir dessa descrição. Por isso os quatro módulos se comportam da mesma forma, e incluir uma tabela nova exige apenas uma nova entrada em `MODULES`.
+**Carregamento dos projetos** (`load_project`): o arquivo da interface (`.py`, ou as células de código do `.ipynb`) é executado em um módulo próprio (`types.ModuleType`). Assim cada projeto tem os seus widgets, conexão e funções, sem conflito de nomes com os demais. A aplicação geral exibe o `main_area` do módulo. O carregamento ocorre na primeira vez que o projeto é aberto em cada sessão do navegador.
 
-As escritas passam sempre por `insert_record`, `update_record` e `delete_record`, usadas tanto pelas telas quanto pelos testes. Antes do banco, essas funções validam os campos e, nas doações, verificam a RN5. As demais regras ficam no banco, e o erro é traduzido pelo nome da restrição violada (`e.diag.constraint_name`): por exemplo, `ck_doacao_valor` vira "RN1: o valor da doação deve ser maior que zero".
+**Projetos independentes**: o `.servable()` de cada projeto só é chamado quando o arquivo é executado diretamente (no `panel serve` o módulo se chama `bokeh_app_...`; no Jupyter, `__main__`). Quando a aplicação geral carrega o projeto, o módulo tem outro nome, e o app dele não é publicado de novo.
 
-Nomes de tabelas e colunas vêm de `MODULES`, fixos no código; todo valor digitado é enviado como parâmetro (`%s` no psycopg2, `:nome` no SQLAlchemy), o que evita SQL injection.
+**Testes** (`run_tests`): cada projeto é carregado em uma instância nova, separada das telas abertas. A conexão do projeto é trocada por `TestConnection`, que repassa os comandos a uma conexão de teste: o `commit()` do projeto vira um `SAVEPOINT` e o `rollback()` volta a ele. Os casos preenchem os formulários e chamam `on_insert`, `on_update` e `on_delete`, como um clique nos botões. Um `Alert` como resposta significa operação bloqueada (a mensagem é comparada com a regra esperada); caso contrário, o registro é conferido por `SELECT` na mesma transação. As notificações dos projetos são desligadas durante os testes.
 
 Padrão de código: identificadores em inglês; comentários e textos da interface em português. O `CRUD_geral_app.py` deve ficar em sincronia com o `CRUD_geral_app.ipynb`.

@@ -8,14 +8,14 @@ Repositório base da disciplina: https://github.com/liviaalmada/conexao-bd
 
 # Estrutura do repositório
 
-O projeto é dividido em módulos, um por pasta. Todos usam o **mesmo banco** (`doacoes`, PostgreSQL na porta 5433), o mesmo layout de tela (tela inicial, CRUD com controles à esquerda e tabela à direita, gráficos) e o mesmo padrão de código.
+O sistema é formado por **três projetos independentes** do mesmo contexto (`doacoes/`, `instituicao/` e `campanhas/`), cada um em sua pasta e executável sozinho, e pela aplicação `geral/`, que os unifica. Todos usam o **mesmo banco** (`doacoes`, PostgreSQL na porta 5433), o mesmo layout de tela (tela inicial, CRUD com controles à esquerda e tabela à direita, gráficos) e o mesmo padrão de código.
 
 | Pasta | Tabelas | Interfaces |
 | --- | --- | --- |
 | [`doacoes/`](doacoes) | `doador` e `doacao` | `CRUD_doador.ipynb` (doadores) e `CRUD_doador_app` (doações, com a RN5) |
 | [`instituicao/`](instituicao) | `instituicao` | `CRUD_instituicao.ipynb` e `CRUD_instituicao_app` |
 | [`campanhas/`](campanhas) | `campanha` | `CRUD_campanha.ipynb` e `CRUD_campanha_app` |
-| [`geral/`](geral) | as quatro | `CRUD_geral_app`: CRUD de todas as tabelas em telas iguais, testes automáticos (CRUD e RN1 a RN8) e visão geral |
+| [`geral/`](geral) | as quatro (pelos projetos) | `CRUD_geral_app`: unifica os três projetos, carregando as interfaces deles, com testes do CRUD de cada um (RN1 a RN8) e visão geral |
 
 Em cada módulo, o notebook `CRUD_<tabela>.ipynb` é a versão simples (formulário único) e o `CRUD_<tabela>_app` é a versão com abas (Consultar, Cadastrar, Atualizar / Excluir), em notebook (`.ipynb`) e em script (`.py`) com o mesmo código. Cada pasta tem um README com os detalhes do módulo.
 
@@ -36,7 +36,7 @@ doacoes/
     └── Modelo_Relacional.png
 instituicao/                  # mesma organização: init.sql, scripts/, docker-compose.yml, CRUD_instituicao*
 campanhas/                    # mesma organização: init.sql, scripts/, docker-compose.yml, CRUD_campanha*
-geral/                        # CRUD_geral_app (.ipynb e .py); usa o banco criado por doacoes/
+geral/                        # CRUD_geral_app (.ipynb e .py): carrega as interfaces dos três projetos
 jdbc-dao/                     # exemplo em Java (JDBC + DAO) do repositório base, não usado neste projeto
 ```
 
@@ -150,7 +150,7 @@ cd ../campanhas   && panel serve CRUD_campanha_app.py --autoreload --show
 cd ../geral       && panel serve CRUD_geral_app.py --autoreload --show
 ```
 
-Para testar todos os CRUDs de uma vez, use a aplicação **geral**: a tela 🧪 Testes executa o ciclo CRUD de cada tabela e as regras RN1 a RN8 em uma transação desfeita no final, sem alterar os dados.
+Para usar os três projetos em uma única tela, use a aplicação **geral**: cada botão abre a interface do próprio projeto, e a tela 🧪 Testes executa o CRUD de cada projeto (com as funções dele) e as regras RN1 a RN8 em uma transação desfeita no final, sem alterar os dados.
 
 # Modelo de dados
 
@@ -173,7 +173,7 @@ Os diagramas estão em [docs/Modelo_ER.png](doacoes/docs/Modelo_ER.png) e [docs/
 | RN2 | Meta da campanha maior que zero | Banco: `CHECK (meta_arrecadacao > 0)` |
 | RN3 | Data de fim não anterior à de início | Banco: `CHECK (data_fim >= data_inicio)` |
 | RN4 | CPF/CNPJ identificam doador e instituição; e-mail único | Banco: `PRIMARY KEY` e `UNIQUE` |
-| RN5 | Campanha só recebe doações se estiver ativa e dentro do período | Aplicação: `doacoes/CRUD_doador_app` e `geral/CRUD_geral_app`, antes do INSERT e do UPDATE |
+| RN5 | Campanha só recebe doações se estiver ativa e dentro do período | Aplicação: `doacoes/CRUD_doador_app` (também usado pela `geral/`), antes do INSERT e do UPDATE |
 | RN6 | Campanhas e doações sempre ligadas a registros existentes | Banco: `FOREIGN KEY` + `NOT NULL` (`ON DELETE RESTRICT`) |
 | RN7 | Status só com valores válidos | Banco: `CHECK (status IN (...))` |
 | RN8 | Valor arrecadado considera apenas doações confirmadas | Banco: visão `vw_campanha_arrecadacao` |
@@ -237,7 +237,7 @@ Os módulos `doacoes/`, `instituicao/` e `campanhas/` seguem a mesma estrutura d
 | Botões | **Não precisa mudar** |
 | `table_creator` / `pn.bind` | **Não precisa mudar** |
 
-Na aplicação `geral/`, as telas e o SQL são gerados a partir da descrição de cada tabela no dicionário `MODULES`: incluir uma tabela nova exige apenas uma nova entrada nesse dicionário.
+A aplicação `geral/` não reimplementa os CRUDs: ela executa a interface de cada projeto em um módulo próprio e exibe o `main_area` dele. Para incluir um novo projeto, crie a pasta seguindo este padrão e acrescente uma entrada no dicionário `PROJECTS` do `CRUD_geral_app`. O `.servable()` ao final de cada interface só é chamado quando o arquivo é executado diretamente, o que mantém o projeto utilizável sozinho e dentro da aplicação geral.
 
 # Dados fictícios
 
