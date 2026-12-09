@@ -15,7 +15,7 @@ O sistema é formado por **três projetos independentes** do mesmo contexto (`do
 | [`doacoes/`](doacoes) | `doador` e `doacao` | `CRUD_doador.ipynb` (doadores) e `CRUD_doador_app` (doações, com a RN5) |
 | [`instituicao/`](instituicao) | `instituicao` | `CRUD_instituicao.ipynb` e `CRUD_instituicao_app` |
 | [`campanhas/`](campanhas) | `campanha` | `CRUD_campanha.ipynb` e `CRUD_campanha_app` |
-| [`geral/`](geral) | as quatro (pelos projetos) | `CRUD_geral_app`: unifica os três projetos, carregando as interfaces deles, com testes do CRUD de cada um (RN1 a RN8) e visão geral |
+| [`geral/`](geral) | as quatro (pelos projetos) | `CRUD_geral_app`: unifica os três projetos, carregando as interfaces deles, e visão geral da arrecadação |
 
 Em cada módulo, o notebook `CRUD_<tabela>.ipynb` é a versão simples (formulário único) e o `CRUD_<tabela>_app` é a versão com abas (Consultar, Cadastrar, Atualizar / Excluir), em notebook (`.ipynb`) e em script (`.py`) com o mesmo código. Cada pasta tem um README com os detalhes do módulo.
 
@@ -150,7 +150,7 @@ cd ../campanhas   && panel serve CRUD_campanha_app.py --autoreload --show
 cd ../geral       && panel serve CRUD_geral_app.py --autoreload --show
 ```
 
-Para usar os três projetos em uma única tela, use a aplicação **geral**: cada botão abre a interface do próprio projeto, e a tela 🧪 Testes executa o CRUD de cada projeto (com as funções dele) e as regras RN1 a RN8 em uma transação desfeita no final, sem alterar os dados.
+Para usar os três projetos em uma única tela, use a aplicação **geral**: cada botão abre a interface do próprio projeto, e a tela 📊 Visão Geral reúne os totais e a arrecadação por campanha.
 
 # Modelo de dados
 

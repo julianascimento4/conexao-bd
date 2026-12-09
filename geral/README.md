@@ -1,6 +1,6 @@
 # Sistema de Doações: Aplicação Geral
 
-Aplicação que **unifica os três projetos** do Sistema de Doações ([`doacoes/`](../doacoes), [`instituicao/`](../instituicao) e [`campanhas/`](../campanhas)) em uma única tela, sem duplicar o código deles. Cada projeto continua independente e pode ser executado sozinho; a aplicação geral apenas carrega as interfaces de cada um, testa o CRUD de todos de forma uniforme e mostra uma visão geral da arrecadação.
+Aplicação que **unifica os três projetos** do Sistema de Doações ([`doacoes/`](../doacoes), [`instituicao/`](../instituicao) e [`campanhas/`](../campanhas)) em uma única tela, sem duplicar o código deles. Cada projeto continua independente e pode ser executado sozinho; a aplicação geral apenas carrega as interfaces de cada um e mostra uma visão geral da arrecadação.
 
 # Estrutura
 
@@ -8,7 +8,7 @@ Aplicação que **unifica os três projetos** do Sistema de Doações ([`doacoes
 geral/
 ├── .env-example          # modelo do arquivo .env
 ├── requirements.txt      # dependências Python
-├── CRUD_geral_app.ipynb  # aplicação geral (projetos, testes e visão geral)
+├── CRUD_geral_app.ipynb  # aplicação geral (projetos e visão geral)
 └── CRUD_geral_app.py     # mesma aplicação, em script Python
 ```
 
@@ -56,21 +56,9 @@ Para incluir outro projeto (ou trocar a interface usada), basta editar o dicion�
 
 # Telas
 
-**Painel Geral**: um botão por projeto (🙋 Doadores, 💰 Doações, 🏛️ Instituições, 📣 Campanhas), mais 🧪 Testes e 📊 Visão Geral.
+**Painel Geral**: um botão por projeto (🙋 Doadores, 💰 Doações, 🏛️ Instituições, 📣 Campanhas), mais 📊 Visão Geral.
 
 **Projeto**: a área principal do próprio projeto, igual à que ele mostra quando executado sozinho (Home, CRUD e gráficos), com o botão **⬅ Voltar ao Painel Geral** acima. Alterações feitas no projeto aparecem aqui sem mudar a aplicação geral.
-
-**🧪 Testes**: com um clique, executa 23 casos usando as funções de cada projeto e mostra o esperado, o obtido e o resultado:
-
-| Projeto | Casos |
-| --- | --- |
-| `doacoes/` (doador) | Inserir, atualizar e excluir; CPF repetido (RN4); excluir doador com doações (RN6) |
-| `doacoes/` (doação) | Inserir em campanha ativa e no período, atualizar e excluir; campanha encerrada (RN5); valor zero (RN1) |
-| `instituicao/` | Inserir, atualizar e excluir; e-mail repetido (RN4); excluir instituição com campanhas (RN6) |
-| `campanhas/` | Inserir, atualizar e excluir; meta zero (RN2); fim antes do início (RN3); excluir campanha com doações (RN6) |
-| banco | Status de campanha inválido (RN7, `ck_campanha_status`); arrecadado da visão igual à soma das doações confirmadas (RN8) |
-
-Os testes não alteram dados: tudo roda em uma única transação, desfeita no final (`ROLLBACK`).
 
 **📊 Visão Geral**: totais de doadores, instituições, campanhas ativas, doações e valor arrecadado, e o percentual da meta atingido por campanha.
 
@@ -79,7 +67,5 @@ Os testes não alteram dados: tudo roda em uma única transação, desfeita no f
 **Carregamento dos projetos** (`load_project`): o arquivo da interface (`.py`, ou as células de código do `.ipynb`) é executado em um módulo próprio (`types.ModuleType`). Assim cada projeto tem os seus widgets, conexão e funções, sem conflito de nomes com os demais. A aplicação geral exibe o `main_area` do módulo. O carregamento ocorre na primeira vez que o projeto é aberto em cada sessão do navegador.
 
 **Projetos independentes**: o `.servable()` de cada projeto só é chamado quando o arquivo é executado diretamente (no `panel serve` o módulo se chama `bokeh_app_...`; no Jupyter, `__main__`). Quando a aplicação geral carrega o projeto, o módulo tem outro nome, e o app dele não é publicado de novo.
-
-**Testes** (`run_tests`): cada projeto é carregado em uma instância nova, separada das telas abertas. A conexão do projeto é trocada por `TestConnection`, que repassa os comandos a uma conexão de teste: o `commit()` do projeto vira um `SAVEPOINT` e o `rollback()` volta a ele. Os casos preenchem os formulários e chamam `on_insert`, `on_update` e `on_delete`, como um clique nos botões. Um `Alert` como resposta significa operação bloqueada (a mensagem é comparada com a regra esperada); caso contrário, o registro é conferido por `SELECT` na mesma transação. As notificações dos projetos são desligadas durante os testes.
 
 Padrão de código: identificadores em inglês; comentários e textos da interface em português. O `CRUD_geral_app.py` deve ficar em sincronia com o `CRUD_geral_app.ipynb`.
